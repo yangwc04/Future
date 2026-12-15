@@ -374,6 +374,8 @@ def build():
         its = [(t, s, k) for c, t, s, k in PAGES if c == key]
         items = "".join(f'<a class="pg" href="{L[k]}" target="_blank" rel="noopener"><b>{t}</b><span>{s}</span></a>' for t, s, k in its)
         cat_html.append(f'<div class="cat" style="--cc:var(--{CATC[key]})"><h3>{label}<em>{len(its)}</em></h3><div class="pgs">{items}</div></div>')
+    # Macro indicators (hand-built pages, not futures): see macro/build_m2.py
+    cat_html.append('<div class="cat" style="--cc:var(--c1)"><h3>거시 지표<em>1</em></h3><div class="pgs"><a class="pg" href="m2.html"><b>M2 통화량</b><span>시장에 풀린 돈 · 연준 H.6</span></a></div></div>')
     s1 = section("pages", "01 · 페이지 모음", "카테고리별 설명 페이지", '<div class="cats">' + "".join(cat_html) + "</div>")
 
     ref = ('<label class="ref" for="ref">기준 시기<select id="ref"><option value="now">오늘</option>'
