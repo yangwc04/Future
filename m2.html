@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>M2 통화량 — 시장에 풀린 돈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* M2 page: same system as the futures pages, teal/gold palette */
+:root{ --bg:#f3f4f7; --surface:#ffffff; --fg:#1f2128; --muted:#5b6070; --line:#d8dbe4; --c1:#1d6b5a; --c1-soft:#d9eee8; --c2:#2c4f9e; --c2-soft:#dfe6f5; --c3:#b8741a; --c3-soft:#f6e8d2; --c4:#6a3d9a; --c4-soft:#ebe1f5; --alert:#b4372b; --alert-soft:#f7e0dc;
+  --display:"Black Han Sans","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --bg:#0f1216; --surface:#171b21; --fg:#e9eaee; --muted:#a3a8b4; --line:#2d333d; --c1:#6fd0b6; --c1-soft:#123029; --c2:#93b1f0; --c2-soft:#18243f; --c3:#ecb15e; --c3-soft:#3a2810; --c4:#c7a2ee; --c4-soft:#2a1d3a; --alert:#ff8576; --alert-soft:#3d1d19; color-scheme:dark}}
+:root[data-theme="dark"]{ --bg:#0f1216; --surface:#171b21; --fg:#e9eaee; --muted:#a3a8b4; --line:#2d333d; --c1:#6fd0b6; --c1-soft:#123029; --c2:#93b1f0; --c2-soft:#18243f; --c3:#ecb15e; --c3-soft:#3a2810; --c4:#c7a2ee; --c4-soft:#2a1d3a; --alert:#ff8576; --alert-soft:#3d1d19; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;margin:0 auto;padding-block:40px 72px;display:flex;flex-direction:column;gap:60px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.3;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(2rem,6vw,3.1rem)} h2{font-size:1.75rem} h3{font-size:1.15rem}
+p{margin:0}
+a{color:var(--c3)}
+section,header{display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.8rem;font-weight:800;letter-spacing:.08em;color:var(--c1)}
+.lead{font-size:1.08rem;color:var(--muted)}
+.hl{color:var(--c1)}
+.answer{background:var(--c1-soft);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.answer strong{color:var(--c1)}
+.quote{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.quote>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.quote small{color:var(--muted);font-size:.8rem}
+.quote b{font-family:var(--mono);font-weight:500;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.quote span{font-size:.8rem;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-size:.85rem;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.toc a:hover,.toc a:focus-visible{border-color:var(--c1);outline:none}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:600px}
+.fig.narrow svg{min-width:480px}
+.cap{font-size:.86rem;color:var(--muted)}
+svg text{font-family:var(--body);fill:var(--fg);font-size:14px}
+svg .sm{font-size:12px;fill:var(--muted)}
+svg .b{font-weight:800}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bad{color:var(--alert)} td.good{color:var(--c2);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.cards>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tag{align-self:flex-start;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:99px}
+.t-1{background:var(--c1-soft);color:var(--c1)} .t-2{background:var(--c2-soft);color:var(--c2)}
+.t-3{background:var(--c3-soft);color:var(--c3)} .t-4{background:var(--c4-soft);color:var(--c4)}
+.t-spec{background:var(--alert-soft);color:var(--alert)}
+.drivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.drivers>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.drivers .dir{font-size:.8rem;font-weight:800;white-space:nowrap}
+.up{color:var(--alert)} .down{color:var(--c2)} .both{color:var(--c3)}
+.drivers .k{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.spec{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.spec h3{padding:12px 14px;display:flex;align-items:center;gap:8px;background:var(--c1-soft)}
+.spec h3 .dot{width:12px;height:12px;border-radius:50%;background:var(--c1);flex:none}
+.spec.alt h3{background:var(--c3-soft)} .spec.alt h3 .dot{background:var(--c3)}
+.spec dl{display:grid;grid-template-columns:auto 1fr;margin:0}
+.spec dt,.spec dd{margin:0;padding:9px 14px;border-top:1px solid var(--line)}
+.spec dt{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.spec dd{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;min-width:0}
+.spec dd span{font-family:var(--body);color:var(--muted);font-size:.82rem}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.inputs label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+.inputs input,.inputs select{font:inherit;font-family:var(--mono);font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.inputs select{font-family:var(--body)}
+.inputs input:focus-visible,.inputs select:focus-visible,.presets button:focus-visible{outline:2px solid var(--c3);outline-offset:1px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
+.presets button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:4px 12px;border-radius:99px;cursor:pointer}
+.presets button:hover{border-color:var(--c1)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.out>div{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.out small{color:var(--muted);font-size:.8rem}
+.out b{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums;font-weight:500;overflow-wrap:anywhere}
+.pos{color:var(--c2)} .neg{color:var(--alert)}
+.note{font-size:.92rem;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+.warn{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.warn>div{border-top:3px solid var(--alert);background:var(--surface);border-radius:0 0 12px 12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.warn>div.hot{border-top-color:var(--c1);background:var(--c1-soft)}
+.fun{background:var(--surface);border:1px dashed var(--c1);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.back{font-size:.85rem;color:var(--muted)}
+/* ---- refreshed look: hero header, pill eyebrows, softer cards ---- */
+:root{--hero-a:color-mix(in srgb,var(--c1) 90%,#000);--hero-b:color-mix(in srgb,color-mix(in srgb,var(--c1) 55%,var(--c4)) 62%,#000);--shadow:0 1px 2px rgba(20,25,35,.05),0 6px 20px rgba(20,25,35,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero-a:color-mix(in srgb,var(--c1) 34%,#0b0d10);--hero-b:color-mix(in srgb,var(--c4) 30%,#0b0d10);--shadow:none}}
+:root[data-theme="dark"]{--hero-a:color-mix(in srgb,var(--c1) 34%,#0b0d10);--hero-b:color-mix(in srgb,var(--c4) 30%,#0b0d10);--shadow:none}
+main{gap:68px}
+h1,h2,h3{word-break:keep-all}
+main>header{background:radial-gradient(130% 150% at 0% 0%,var(--hero-a) 0%,var(--hero-a) 30%,var(--hero-b) 100%);color:#fff;
+  border-radius:24px;padding:32px 30px;gap:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+main>header::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+main>header>*{position:relative;z-index:1}
+main>header .eyebrow{color:#ffe3a3}
+main>header .hl{color:#ffe3a3}
+main>header .lead{color:rgba(255,255,255,.88)}
+main>header .lead b{color:#fff}
+main>header .answer{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);color:#fff}
+main>header .answer strong,main>header .answer b{color:#ffe3a3}
+main>header .quote>div{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+main>header .quote small,main>header .quote span,main>header .cap{color:rgba(255,255,255,.75)}
+main>header .toc a{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+main>header .toc a:hover,main>header .toc a:focus-visible{border-color:#ffe3a3}
+main>header a{color:#ffe3a3}
+main>header .back{color:rgba(255,255,255,.8)}
+section>.eyebrow{align-self:flex-start;background:var(--c1-soft);color:var(--c1);border-radius:99px;padding:3px 12px;letter-spacing:.03em}
+section>h2{font-size:clamp(1.5rem,4.2vw,1.95rem)}
+section>h3{margin-top:6px}
+.fig,.calc,.cards>div,.drivers>div,.spec,.quote>div,.warn>div{box-shadow:var(--shadow)}
+.fig{border-radius:18px}
+.cards>div,.drivers>div{border-radius:16px;transition:transform .15s,border-color .15s}
+.cards>div:hover,.drivers>div:hover{transform:translateY(-2px);border-color:var(--c1)}
+.cards h3,.drivers h3{font-size:1.05rem}
+.warn{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.warn>div{border-radius:0 0 14px 14px}
+.answer{border-radius:16px}
+.fun{border-radius:18px;background:linear-gradient(135deg,var(--c1-soft),var(--surface) 70%)}
+.note{border-left-color:var(--c1)}
+@media (max-width:560px){main>header{padding:22px 18px;border-radius:20px}}
+@media (prefers-reduced-motion: no-preference){
+  .grow{animation:grow .9s ease-out both;transform-box:fill-box;transform-origin:left}
+  @keyframes grow{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
+}
+</style></head>
+<body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:50;font:600 13px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;text-decoration:none;backdrop-filter:blur(6px)">← 한눈에 보기</a>
+<main>
+<header>
+  <span class="eyebrow">거시 지표 · 미국 연준 H.6 · M2SL</span>
+  <h1>시장에 풀린 돈,<br><span class="hl">M2 통화량</span></h1>
+  <p class="lead">M2는 미국 경제 안에 있는 돈을 넓게 센 숫자예요. 현금과 예금처럼 바로 쓸 수 있는 돈에, 소액 정기예금과 개인용 MMF까지 더해요. 선물처럼 사고파는 상품은 아니지만 <b>금·주식·비트코인·금리</b>를 볼 때 많이 참고하는 '유동성' 지표예요.</p>
+  <div class="answer"><p><strong>한 줄 정답:</strong> 2026년 10월 미국 M2는 <b>$23.53조</b>(약 23.5조 달러)로 <b>사상 최고</b>예요. 1년 전보다 <b>+5.9%</b> 늘었고, 증가율은 2025년 말 4% 안팎에서 조금씩 빨라지는 중이에요.</p><p>2022~23년에 드물게 줄었던 통화량이 다시 늘어난 지 3년째예요. 지금 증가율은 코로나 전 평소 속도(5.4%)와 비슷하고, 2021년(+27%) 같은 폭증은 아니에요.</p></div>
+  <div class="quote" aria-label="M2 최신 수치"><div><small>M2 잔액</small><b>$23.53조</b><span>2026년 10월, 계절조정</span></div><div><small>전년 대비</small><b>+5.9%</b><span>1년 전 +4.3%</span></div><div><small>전월 대비</small><b>+0.51%</b><span>6개월 연율 +7.2%</span></div><div><small>2022년 고점 대비</small><b>+8.1%</b><span>2022년 3월 $21.77조</span></div></div>
+  <p class="cap">출처: 연준 H.6 (2026년 11월 24일 발표), FRED M2SL. FRED 갱신 시각 2026-11-24 오전 10:02 (캘리포니아 시간). 다음 발표는 <b>12월 22일(화) 오전 10시(캘리)</b>, 11월 수치가 나와요.</p>
+  <nav class="toc" aria-label="목차"><a href="#what">M2란?</a><a href="#trend">최근 추세</a><a href="#why">왜 시장이 보나</a><a href="#history">역사 속 M2</a><a href="#futures">선물과의 연결</a><a href="#release">발표 일정</a><a href="#sources">출처 · 어디서 보나</a><a href="#cautions">주의점</a></nav>
+</header>
+
+<section id="what">
+  <span class="eyebrow">1. M2란?</span>
+  <h2>돈을 '얼마나 쉽게 쓸 수 있나'로 나눠 센 것</h2>
+  <p>통화량은 범위에 따라 이름이 달라요. 지갑 속 현금처럼 당장 쓸 수 있는 돈부터, 조금 묶여 있지만 금방 꺼낼 수 있는 돈까지 차례로 더해 가요.</p>
+  <div class="cards"><div><span class="tag t-4">M0 · 본원통화</span><h3>연준이 직접 찍은 돈</h3><p>현금 + 은행들이 연준에 맡긴 지준금. 연준의 양적완화(QE)·긴축(QT)이 바로 여기에 찍혀요.</p></div><div><span class="tag t-2">M1 · 협의통화</span><h3>바로 쓸 수 있는 돈</h3><p>현금 + 요구불예금 + 저축예금 같은 기타 유동성 예금. 2020년 5월부터 저축예금이 M1으로 옮겨졌어요.</p></div><div><span class="tag t-3">M2 · 광의통화</span><h3>M1 + 조금 묶인 돈</h3><p>M1에 <b>소액 정기예금(10만 달러 미만)</b>과 <b>개인용 MMF</b>를 더해요. 기관용 MMF, 큰 정기예금, IRA 같은 은퇴계좌 잔액은 빠져요.</p></div></div>
+  <h3>2026년 10월 M2는 이렇게 구성돼요 (단위: 조 달러)</h3>
+  <div class="fig"><svg viewBox="0 0 720 152" role="img" aria-label="M2 구성 2026년 10월: 현금 2.4조, 요구불예금 7.3조, 기타 유동성 예금 10.5조, 소액 정기예금 1.5조, 개인용 MMF 3.1조 달러"><rect x="20.0" y="44" width="63.9" height="46" rx="6" fill="var(--c4)"/><text x="53.0" y="72" text-anchor="middle" class="b" style="fill:var(--surface);font-size:12px">2.4</text><rect x="85.9" y="44" width="198.7" height="46" rx="6" fill="var(--c2)"/><text x="93.9" y="72" class="b" style="fill:var(--surface);font-size:13px">7.3조</text><rect x="286.6" y="44" width="285.0" height="46" rx="6" fill="var(--c1)"/><text x="294.6" y="72" class="b" style="fill:var(--surface);font-size:13px">10.5조</text><rect x="573.6" y="44" width="40.1" height="46" rx="6" fill="var(--c3)"/><text x="594.6" y="72" text-anchor="middle" class="b" style="fill:var(--surface);font-size:12px">1.5</text><rect x="615.7" y="44" width="82.3" height="46" rx="6" fill="color-mix(in srgb,var(--c3) 55%,var(--c4))"/><text x="623.7" y="72" class="b" style="fill:var(--surface);font-size:13px">3.1조</text><line x1="20" x2="571.6" y1="30" y2="30" stroke="var(--c2)" stroke-width="2"/><text x="20" y="22" class="sm b" style="fill:var(--c2)">M1 = 바로 쓸 수 있는 돈 20.2조</text><line x1="573.6" x2="700" y1="30" y2="30" stroke="var(--c3)" stroke-width="2"/><text x="700" y="22" text-anchor="end" class="sm b" style="fill:var(--c3)">+ 조금 묶인 돈</text><rect x="20" y="106" width="12" height="12" rx="3" fill="var(--c4)"/><text x="38" y="116" class="sm">현금</text><rect x="86" y="106" width="12" height="12" rx="3" fill="var(--c2)"/><text x="104" y="116" class="sm">요구불예금</text><rect x="188" y="106" width="12" height="12" rx="3" fill="var(--c1)"/><text x="206" y="116" class="sm">기타 유동성 예금(저축예금 등)</text><rect x="434" y="106" width="12" height="12" rx="3" fill="var(--c3)"/><text x="452" y="116" class="sm">소액 정기예금</text><rect x="560" y="106" width="12" height="12" rx="3" fill="color-mix(in srgb,var(--c3) 55%,var(--c4))"/><text x="578" y="116" class="sm">개인용 MMF</text></svg></div>
+  <p class="cap">연준 H.6, 계절조정. 다섯 항목을 더하면 약 24.8조인데 M2는 23.5조예요. 은행 예금과 MMF 안에 있는 IRA·Keogh 은퇴계좌 잔액(약 1.2조)을 빼기 때문이에요. M2의 85%가 이미 M1이라서, 요즘은 두 숫자가 거의 같이 움직여요.</p>
+</section>
+
+<section id="trend">
+  <span class="eyebrow">2. 최근 추세</span>
+  <h2>줄었다가 다시 사상 최고로</h2>
+  <div class="fig"><svg viewBox="0 0 720 300" role="img" aria-label="미국 M2 잔액 2014년~2026년: 2020년 급증, 2022년 3월 고점 뒤 감소, 2023년 말 저점 뒤 다시 증가해 사상 최고"><line x1="56" x2="700" y1="260.0" y2="260.0" stroke="var(--line)"/><text x="48" y="264.0" text-anchor="end" class="sm">10조</text><line x1="56" x2="700" y1="226.3" y2="226.3" stroke="var(--line)"/><text x="48" y="230.3" text-anchor="end" class="sm">12조</text><line x1="56" x2="700" y1="192.6" y2="192.6" stroke="var(--line)"/><text x="48" y="196.6" text-anchor="end" class="sm">14조</text><line x1="56" x2="700" y1="158.9" y2="158.9" stroke="var(--line)"/><text x="48" y="162.9" text-anchor="end" class="sm">16조</text><line x1="56" x2="700" y1="125.1" y2="125.1" stroke="var(--line)"/><text x="48" y="129.1" text-anchor="end" class="sm">18조</text><line x1="56" x2="700" y1="91.4" y2="91.4" stroke="var(--line)"/><text x="48" y="95.4" text-anchor="end" class="sm">20조</text><line x1="56" x2="700" y1="57.7" y2="57.7" stroke="var(--line)"/><text x="48" y="61.7" text-anchor="end" class="sm">22조</text><line x1="56" x2="700" y1="24.0" y2="24.0" stroke="var(--line)"/><text x="48" y="28.0" text-anchor="end" class="sm">24조</text><text x="56.0" y="286" text-anchor="middle" class="sm">2014</text><text x="157.0" y="286" text-anchor="middle" class="sm">2016</text><text x="258.0" y="286" text-anchor="middle" class="sm">2018</text><text x="359.1" y="286" text-anchor="middle" class="sm">2020</text><text x="460.1" y="286" text-anchor="middle" class="sm">2022</text><text x="561.1" y="286" text-anchor="middle" class="sm">2024</text><text x="662.1" y="286" text-anchor="middle" class="sm">2026</text><rect x="367.5" y="24" width="88.4" height="236" fill="var(--c3-soft)" opacity=".7"/><rect x="472.7" y="24" width="75.8" height="236" fill="var(--alert-soft)" opacity=".7"/><polygon points="56.0,260.0 56.0,241.0 60.2,239.9 64.4,239.3 68.6,238.5 72.8,237.4 77.0,236.4 81.3,235.5 85.5,235.1 89.7,234.4 93.9,233.1 98.1,232.4 102.3,231.0 106.5,229.6 110.7,227.6 114.9,227.6 119.1,227.1 123.3,226.6 127.6,225.9 131.8,225.2 136.0,224.4 140.2,223.4 144.4,222.4 148.6,220.8 152.8,219.7 157.0,217.5 161.2,216.1 165.4,215.1 169.6,213.8 173.9,212.8 178.1,212.0 182.3,211.0 186.5,209.7 190.7,208.5 194.9,207.3 199.1,205.8 203.3,205.4 207.5,204.1 211.7,202.8 215.9,201.6 220.2,200.7 224.4,199.9 228.6,199.7 232.8,198.7 237.0,197.7 241.2,196.9 245.4,195.9 249.6,195.1 253.8,194.5 258.0,194.2 262.2,193.4 266.5,192.3 270.7,192.0 274.9,191.0 279.1,190.3 283.3,189.7 287.5,188.8 291.7,188.5 295.9,188.2 300.1,187.7 304.3,186.0 308.5,184.8 312.8,184.0 317.0,183.1 321.2,182.6 325.4,180.7 329.6,179.1 333.8,177.7 338.0,176.1 342.2,174.9 346.4,172.6 350.6,170.6 354.8,169.8 359.1,168.6 363.3,167.4 367.5,158.3 371.7,140.9 375.9,126.3 380.1,122.1 384.3,119.6 388.5,118.2 392.7,114.9 396.9,112.3 401.2,108.2 405.4,106.3 409.6,102.0 413.8,97.5 418.0,93.5 422.2,88.5 426.4,83.7 430.6,83.5 434.8,80.7 439.0,76.4 443.2,73.5 447.5,72.0 451.7,69.0 455.9,66.3 460.1,64.1 464.3,62.7 468.5,61.6 472.7,61.9 476.9,62.8 481.1,63.9 485.3,63.9 489.5,64.1 493.8,65.8 498.0,67.1 502.2,68.0 506.4,70.0 510.6,70.2 514.8,70.5 519.0,75.7 523.2,79.0 527.4,77.8 531.6,78.3 535.8,78.4 540.1,78.6 544.3,79.1 548.5,79.4 552.7,79.2 556.9,78.7 561.1,77.8 565.3,76.3 569.5,75.6 573.7,75.8 577.9,74.7 582.1,73.8 586.4,73.3 590.6,71.8 594.8,70.4 599.0,69.3 603.2,67.3 607.4,66.8 611.6,65.9 615.8,64.8 620.0,63.5 624.2,62.0 628.4,60.9 632.7,59.1 636.9,57.7 641.1,56.6 645.3,55.2 649.5,54.0 653.7,53.4 657.9,52.2 662.1,51.2 666.3,48.1 670.5,47.4 674.7,45.4 679.0,41.2 683.2,39.5 687.4,37.9 691.6,35.8 695.8,33.9 700.0,31.9 700.0,260.0" fill="var(--c1)" opacity=".10"/><polyline points="56.0,241.0 60.2,239.9 64.4,239.3 68.6,238.5 72.8,237.4 77.0,236.4 81.3,235.5 85.5,235.1 89.7,234.4 93.9,233.1 98.1,232.4 102.3,231.0 106.5,229.6 110.7,227.6 114.9,227.6 119.1,227.1 123.3,226.6 127.6,225.9 131.8,225.2 136.0,224.4 140.2,223.4 144.4,222.4 148.6,220.8 152.8,219.7 157.0,217.5 161.2,216.1 165.4,215.1 169.6,213.8 173.9,212.8 178.1,212.0 182.3,211.0 186.5,209.7 190.7,208.5 194.9,207.3 199.1,205.8 203.3,205.4 207.5,204.1 211.7,202.8 215.9,201.6 220.2,200.7 224.4,199.9 228.6,199.7 232.8,198.7 237.0,197.7 241.2,196.9 245.4,195.9 249.6,195.1 253.8,194.5 258.0,194.2 262.2,193.4 266.5,192.3 270.7,192.0 274.9,191.0 279.1,190.3 283.3,189.7 287.5,188.8 291.7,188.5 295.9,188.2 300.1,187.7 304.3,186.0 308.5,184.8 312.8,184.0 317.0,183.1 321.2,182.6 325.4,180.7 329.6,179.1 333.8,177.7 338.0,176.1 342.2,174.9 346.4,172.6 350.6,170.6 354.8,169.8 359.1,168.6 363.3,167.4 367.5,158.3 371.7,140.9 375.9,126.3 380.1,122.1 384.3,119.6 388.5,118.2 392.7,114.9 396.9,112.3 401.2,108.2 405.4,106.3 409.6,102.0 413.8,97.5 418.0,93.5 422.2,88.5 426.4,83.7 430.6,83.5 434.8,80.7 439.0,76.4 443.2,73.5 447.5,72.0 451.7,69.0 455.9,66.3 460.1,64.1 464.3,62.7 468.5,61.6 472.7,61.9 476.9,62.8 481.1,63.9 485.3,63.9 489.5,64.1 493.8,65.8 498.0,67.1 502.2,68.0 506.4,70.0 510.6,70.2 514.8,70.5 519.0,75.7 523.2,79.0 527.4,77.8 531.6,78.3 535.8,78.4 540.1,78.6 544.3,79.1 548.5,79.4 552.7,79.2 556.9,78.7 561.1,77.8 565.3,76.3 569.5,75.6 573.7,75.8 577.9,74.7 582.1,73.8 586.4,73.3 590.6,71.8 594.8,70.4 599.0,69.3 603.2,67.3 607.4,66.8 611.6,65.9 615.8,64.8 620.0,63.5 624.2,62.0 628.4,60.9 632.7,59.1 636.9,57.7 641.1,56.6 645.3,55.2 649.5,54.0 653.7,53.4 657.9,52.2 662.1,51.2 666.3,48.1 670.5,47.4 674.7,45.4 679.0,41.2 683.2,39.5 687.4,37.9 691.6,35.8 695.8,33.9 700.0,31.9" fill="none" stroke="var(--c1)" stroke-width="2.6" stroke-linejoin="round"/><text x="373.5" y="250" class="sm" style="fill:var(--c3)">코로나 돈풀기</text><text x="476.7" y="250" class="sm" style="fill:var(--alert)">감소</text><circle cx="363.3" cy="167.4" r="4.5" fill="var(--surface)" stroke="var(--c1)" stroke-width="2.5"/><text x="363.3" y="189.4" text-anchor="start" class="sm b">코로나 직전 $15.49조</text><circle cx="468.5" cy="61.6" r="4.5" fill="var(--surface)" stroke="var(--c1)" stroke-width="2.5"/><text x="468.5" y="49.6" text-anchor="middle" class="sm b">고점 $21.77조</text><circle cx="548.5" cy="79.4" r="4.5" fill="var(--surface)" stroke="var(--c1)" stroke-width="2.5"/><text x="548.5" y="101.4" text-anchor="middle" class="sm b">저점 $20.71조</text><circle cx="700.0" cy="31.9" r="4.5" fill="var(--surface)" stroke="var(--c1)" stroke-width="2.5"/><text x="700.0" y="19.9" text-anchor="end" class="sm b">$23.53조</text></svg></div>
+  <p class="cap">미국 M2 잔액, 월간·계절조정, 2014년 1월 ~ 2026년 10월. 주황 구간은 코로나 돈풀기, 붉은 구간은 감소기예요.</p>
+  <h3>증가율로 보면 (전년 대비, %)</h3>
+  <div class="fig"><svg viewBox="0 0 720 300" role="img" aria-label="M2 전년 대비 증가율 2015~2026: 평소 5% 안팎, 2021년 2월 +26.8%, 2023년 4월 -4.7%, 지금 +5.9%"><line x1="44" x2="704" y1="252.9" y2="252.9" stroke="var(--line)"/><text x="38" y="256.9" text-anchor="end" class="sm">-5%</text><line x1="44" x2="704" y1="217.6" y2="217.6" stroke="var(--line)" stroke-width="1.6"/><text x="38" y="221.6" text-anchor="end" class="sm">0%</text><line x1="44" x2="704" y1="182.4" y2="182.4" stroke="var(--line)"/><text x="38" y="186.4" text-anchor="end" class="sm">5%</text><line x1="44" x2="704" y1="147.1" y2="147.1" stroke="var(--line)"/><text x="38" y="151.1" text-anchor="end" class="sm">10%</text><line x1="44" x2="704" y1="111.8" y2="111.8" stroke="var(--line)"/><text x="38" y="115.8" text-anchor="end" class="sm">15%</text><line x1="44" x2="704" y1="76.5" y2="76.5" stroke="var(--line)"/><text x="38" y="80.5" text-anchor="end" class="sm">20%</text><line x1="44" x2="704" y1="41.2" y2="41.2" stroke="var(--line)"/><text x="38" y="45.2" text-anchor="end" class="sm">25%</text><line x1="44" x2="704" y1="217.6" y2="217.6" stroke="var(--muted)"/><rect x="44.6" y="174.6" width="3.45" height="43.1" fill="var(--c1)"/><text x="71.9" y="286" text-anchor="middle" class="sm">15</text><rect x="49.2" y="171.7" width="3.45" height="46.0" fill="var(--c1)"/><rect x="53.9" y="174.3" width="3.45" height="43.4" fill="var(--c1)"/><rect x="58.5" y="175.2" width="3.45" height="42.4" fill="var(--c1)"/><rect x="63.2" y="177.9" width="3.45" height="39.8" fill="var(--c1)"/><rect x="67.8" y="179.1" width="3.45" height="38.6" fill="var(--c1)"/><rect x="72.5" y="180.0" width="3.45" height="37.7" fill="var(--c1)"/><rect x="77.1" y="178.8" width="3.45" height="38.9" fill="var(--c1)"/><rect x="81.8" y="177.7" width="3.45" height="39.9" fill="var(--c1)"/><rect x="86.4" y="179.2" width="3.45" height="38.5" fill="var(--c1)"/><rect x="91.1" y="176.2" width="3.45" height="41.5" fill="var(--c1)"/><rect x="95.7" y="177.2" width="3.45" height="40.5" fill="var(--c1)"/><rect x="100.4" y="174.8" width="3.45" height="42.8" fill="var(--c1)"/><text x="127.7" y="286" text-anchor="middle" class="sm">16</text><rect x="105.0" y="177.2" width="3.45" height="40.5" fill="var(--c1)"/><rect x="109.7" y="173.6" width="3.45" height="44.0" fill="var(--c1)"/><rect x="114.3" y="171.1" width="3.45" height="46.6" fill="var(--c1)"/><rect x="119.0" y="169.4" width="3.45" height="48.2" fill="var(--c1)"/><rect x="123.6" y="169.0" width="3.45" height="48.6" fill="var(--c1)"/><rect x="128.3" y="168.3" width="3.45" height="49.4" fill="var(--c1)"/><rect x="132.9" y="166.6" width="3.45" height="51.1" fill="var(--c1)"/><rect x="137.6" y="166.6" width="3.45" height="51.0" fill="var(--c1)"/><rect x="142.2" y="165.9" width="3.45" height="51.7" fill="var(--c1)"/><rect x="146.9" y="166.6" width="3.45" height="51.1" fill="var(--c1)"/><rect x="151.5" y="169.4" width="3.45" height="48.2" fill="var(--c1)"/><rect x="156.1" y="172.7" width="3.45" height="44.9" fill="var(--c1)"/><text x="183.4" y="286" text-anchor="middle" class="sm">17</text><rect x="160.8" y="173.4" width="3.45" height="44.3" fill="var(--c1)"/><rect x="165.4" y="172.9" width="3.45" height="44.7" fill="var(--c1)"/><rect x="170.1" y="174.5" width="3.45" height="43.1" fill="var(--c1)"/><rect x="174.7" y="175.4" width="3.45" height="42.3" fill="var(--c1)"/><rect x="179.4" y="177.7" width="3.45" height="40.0" fill="var(--c1)"/><rect x="184.0" y="177.7" width="3.45" height="40.0" fill="var(--c1)"/><rect x="188.7" y="179.1" width="3.45" height="38.5" fill="var(--c1)"/><rect x="193.3" y="180.3" width="3.45" height="37.3" fill="var(--c1)"/><rect x="198.0" y="181.2" width="3.45" height="36.4" fill="var(--c1)"/><rect x="202.6" y="183.7" width="3.45" height="33.9" fill="var(--c1)"/><rect x="207.3" y="183.2" width="3.45" height="34.5" fill="var(--c1)"/><rect x="211.9" y="186.7" width="3.45" height="30.9" fill="var(--c1)"/><text x="239.2" y="286" text-anchor="middle" class="sm">18</text><rect x="216.6" y="188.4" width="3.45" height="29.2" fill="var(--c1)"/><rect x="221.2" y="188.8" width="3.45" height="28.8" fill="var(--c1)"/><rect x="225.9" y="190.8" width="3.45" height="26.9" fill="var(--c1)"/><rect x="230.5" y="190.4" width="3.45" height="27.2" fill="var(--c1)"/><rect x="235.2" y="188.7" width="3.45" height="28.9" fill="var(--c1)"/><rect x="239.8" y="190.1" width="3.45" height="27.5" fill="var(--c1)"/><rect x="244.5" y="190.5" width="3.45" height="27.1" fill="var(--c1)"/><rect x="249.1" y="191.9" width="3.45" height="25.7" fill="var(--c1)"/><rect x="253.8" y="194.3" width="3.45" height="23.3" fill="var(--c1)"/><rect x="258.4" y="195.3" width="3.45" height="22.4" fill="var(--c1)"/><rect x="263.1" y="192.0" width="3.45" height="25.7" fill="var(--c1)"/><rect x="267.7" y="189.3" width="3.45" height="28.3" fill="var(--c1)"/><text x="295.0" y="286" text-anchor="middle" class="sm">19</text><rect x="272.3" y="189.5" width="3.45" height="28.2" fill="var(--c1)"/><rect x="277.0" y="190.2" width="3.45" height="27.5" fill="var(--c1)"/><rect x="281.6" y="189.5" width="3.45" height="28.1" fill="var(--c1)"/><rect x="286.3" y="187.0" width="3.45" height="30.7" fill="var(--c1)"/><rect x="290.9" y="184.4" width="3.45" height="33.2" fill="var(--c1)"/><rect x="295.6" y="182.1" width="3.45" height="35.5" fill="var(--c1)"/><rect x="300.2" y="180.3" width="3.45" height="37.4" fill="var(--c1)"/><rect x="304.9" y="177.8" width="3.45" height="39.8" fill="var(--c1)"/><rect x="309.5" y="171.7" width="3.45" height="45.9" fill="var(--c1)"/><rect x="314.2" y="167.6" width="3.45" height="50.0" fill="var(--c1)"/><rect x="318.8" y="170.6" width="3.45" height="47.1" fill="var(--c1)"/><rect x="323.5" y="170.5" width="3.45" height="47.1" fill="var(--c1)"/><text x="350.8" y="286" text-anchor="middle" class="sm">20</text><rect x="328.1" y="169.7" width="3.45" height="48.0" fill="var(--c1)"/><rect x="332.8" y="146.1" width="3.45" height="71.5" fill="var(--c3)"/><rect x="337.4" y="98.2" width="3.45" height="119.5" fill="var(--c3)"/><rect x="342.1" y="62.6" width="3.45" height="155.0" fill="var(--c3)"/><rect x="346.7" y="56.4" width="3.45" height="161.3" fill="var(--c3)"/><rect x="351.4" y="54.1" width="3.45" height="163.6" fill="var(--c3)"/><rect x="356.0" y="55.5" width="3.45" height="162.1" fill="var(--c3)"/><rect x="360.7" y="50.7" width="3.45" height="166.9" fill="var(--c3)"/><rect x="365.3" y="51.5" width="3.45" height="166.1" fill="var(--c3)"/><rect x="370.0" y="46.9" width="3.45" height="170.7" fill="var(--c3)"/><rect x="374.6" y="44.4" width="3.45" height="173.3" fill="var(--c3)"/><rect x="379.2" y="36.9" width="3.45" height="180.8" fill="var(--c3)"/><text x="406.5" y="286" text-anchor="middle" class="sm">21</text><rect x="383.9" y="28.6" width="3.45" height="189.0" fill="var(--c3)"/><rect x="388.5" y="48.6" width="3.45" height="169.1" fill="var(--c3)"/><rect x="393.2" y="89.0" width="3.45" height="128.7" fill="var(--c3)"/><rect x="397.8" y="118.2" width="3.45" height="99.4" fill="var(--c3)"/><rect x="402.5" y="128.7" width="3.45" height="89.0" fill="var(--c3)"/><rect x="407.1" y="128.9" width="3.45" height="88.8" fill="var(--c3)"/><rect x="411.8" y="122.6" width="3.45" height="95.1" fill="var(--c3)"/><rect x="416.4" y="124.4" width="3.45" height="93.2" fill="var(--c3)"/><rect x="421.1" y="127.7" width="3.45" height="89.9" fill="var(--c3)"/><rect x="425.7" y="131.3" width="3.45" height="86.4" fill="var(--c3)"/><rect x="430.4" y="130.2" width="3.45" height="87.5" fill="var(--c3)"/><rect x="435.0" y="135.7" width="3.45" height="81.9" fill="var(--c3)"/><text x="462.3" y="286" text-anchor="middle" class="sm">22</text><rect x="439.7" y="143.4" width="3.45" height="74.2" fill="var(--c3)"/><rect x="444.3" y="150.3" width="3.45" height="67.3" fill="var(--c1)"/><rect x="449.0" y="162.5" width="3.45" height="55.2" fill="var(--c1)"/><rect x="453.6" y="174.8" width="3.45" height="42.9" fill="var(--c1)"/><rect x="458.3" y="177.7" width="3.45" height="40.0" fill="var(--c1)"/><rect x="462.9" y="183.6" width="3.45" height="34.0" fill="var(--c1)"/><rect x="467.6" y="193.0" width="3.45" height="24.6" fill="var(--c1)"/><rect x="472.2" y="202.3" width="3.45" height="15.4" fill="var(--c1)"/><rect x="476.9" y="207.8" width="3.45" height="9.8" fill="var(--c1)"/><rect x="481.5" y="215.7" width="3.45" height="2.0" fill="var(--c1)"/><rect x="486.1" y="217.6" width="3.45" height="7.1" fill="var(--alert)"/><rect x="490.8" y="217.6" width="3.45" height="11.8" fill="var(--alert)"/><text x="518.1" y="286" text-anchor="middle" class="sm">23</text><rect x="495.4" y="217.6" width="3.45" height="15.1" fill="var(--alert)"/><rect x="500.1" y="217.6" width="3.45" height="27.2" fill="var(--alert)"/><rect x="504.7" y="217.6" width="3.45" height="32.9" fill="var(--alert)"/><rect x="509.4" y="217.6" width="3.45" height="29.0" fill="var(--alert)"/><rect x="514.0" y="217.6" width="3.45" height="27.9" fill="var(--alert)"/><rect x="518.7" y="217.6" width="3.45" height="28.1" fill="var(--alert)"/><rect x="523.3" y="217.6" width="3.45" height="28.2" fill="var(--alert)"/><rect x="528.0" y="217.6" width="3.45" height="25.9" fill="var(--alert)"/><rect x="532.6" y="217.6" width="3.45" height="24.1" fill="var(--alert)"/><rect x="537.3" y="217.6" width="3.45" height="21.9" fill="var(--alert)"/><rect x="541.9" y="217.6" width="3.45" height="17.2" fill="var(--alert)"/><rect x="546.6" y="217.6" width="3.45" height="15.0" fill="var(--alert)"/><text x="573.9" y="286" text-anchor="middle" class="sm">24</text><rect x="551.2" y="217.6" width="3.45" height="11.5" fill="var(--alert)"/><rect x="555.9" y="217.4" width="3.45" height="0.8" fill="var(--c1)"/><rect x="560.5" y="211.1" width="3.45" height="6.5" fill="var(--c1)"/><rect x="565.2" y="211.3" width="3.45" height="6.4" fill="var(--c1)"/><rect x="569.8" y="208.6" width="3.45" height="9.1" fill="var(--c1)"/><rect x="574.5" y="207.4" width="3.45" height="10.3" fill="var(--c1)"/><rect x="579.1" y="203.8" width="3.45" height="13.8" fill="var(--c1)"/><rect x="583.8" y="199.9" width="3.45" height="17.7" fill="var(--c1)"/><rect x="588.4" y="197.2" width="3.45" height="20.4" fill="var(--c1)"/><rect x="593.1" y="193.6" width="3.45" height="24.0" fill="var(--c1)"/><rect x="597.7" y="193.6" width="3.45" height="24.1" fill="var(--c1)"/><rect x="602.3" y="193.7" width="3.45" height="23.9" fill="var(--c1)"/><text x="629.6" y="286" text-anchor="middle" class="sm">25</text><rect x="607.0" y="194.5" width="3.45" height="23.1" fill="var(--c1)"/><rect x="611.6" y="193.5" width="3.45" height="24.2" fill="var(--c1)"/><rect x="616.3" y="190.2" width="3.45" height="27.4" fill="var(--c1)"/><rect x="620.9" y="190.3" width="3.45" height="27.4" fill="var(--c1)"/><rect x="625.6" y="188.4" width="3.45" height="29.2" fill="var(--c1)"/><rect x="630.2" y="186.6" width="3.45" height="31.0" fill="var(--c1)"/><rect x="634.9" y="187.6" width="3.45" height="30.0" fill="var(--c1)"/><rect x="639.5" y="187.8" width="3.45" height="29.9" fill="var(--c1)"/><rect x="644.2" y="187.4" width="3.45" height="30.2" fill="var(--c1)"/><rect x="648.8" y="190.5" width="3.45" height="27.1" fill="var(--c1)"/><rect x="653.5" y="189.1" width="3.45" height="28.5" fill="var(--c1)"/><rect x="658.1" y="189.0" width="3.45" height="28.6" fill="var(--c1)"/><text x="685.4" y="286" text-anchor="middle" class="sm">26</text><rect x="662.8" y="185.2" width="3.45" height="32.4" fill="var(--c1)"/><rect x="667.4" y="186.5" width="3.45" height="31.2" fill="var(--c1)"/><rect x="672.1" y="185.7" width="3.45" height="32.0" fill="var(--c1)"/><rect x="676.7" y="179.7" width="3.45" height="37.9" fill="var(--c1)"/><rect x="681.4" y="180.2" width="3.45" height="37.4" fill="var(--c1)"/><rect x="686.0" y="179.8" width="3.45" height="37.8" fill="var(--c1)"/><rect x="690.7" y="178.1" width="3.45" height="39.5" fill="var(--c1)"/><rect x="695.3" y="177.3" width="3.45" height="40.3" fill="var(--c1)"/><rect x="700.0" y="176.0" width="3.45" height="41.6" fill="var(--c1)"/><line x1="44" x2="704" y1="179.3" y2="179.3" stroke="var(--c2)" stroke-dasharray="5 4" stroke-width="1.6"/><line x1="54" x2="82" y1="62.4" y2="62.4" stroke="var(--c2)" stroke-dasharray="5 4" stroke-width="1.6"/><text x="88" y="66.4" class="sm" style="fill:var(--c2)">2015~19년 평균 5.4%</text><text x="391.3" y="32.6" class="sm b">2021년 2월 +26.8% (사상 최대)</text><text x="504.1" y="266.5" text-anchor="middle" class="sm b" style="fill:var(--alert)">-4.7%</text><text x="704.0" y="166.0" text-anchor="end" class="sm b">지금 +5.9%</text></svg></div>
+  <p class="cap">보통은 잔액보다 이 증가율을 봐요. 초록 = 평소 속도, 주황 = 10% 넘는 급증, 빨강 = 감소.</p>
+  <div class="drivers"><div><div class="k"><h3>2020~21 급증</h3><span class="dir up">+26.8%</span></div><p>재난지원금, 실업수당, 연준의 무제한 QE가 겹쳐 2년 만에 약 6조 달러가 늘었어요.</p></div><div><div class="k"><h3>2022~23 감소</h3><span class="dir down">-4.7%</span></div><p>연준의 금리 인상과 QT. 예금이 금리 높은 국채·기관 MMF로 빠져나가면서 M2가 실제로 줄었어요.</p></div><div><div class="k"><h3>2024~지금 회복</h3><span class="dir both">+5.9%</span></div><p>2023년 10월 저점에서 +13.6% 늘었어요. 금리 인하와 함께 2026년 들어 증가율이 4%대에서 5%대로 올라왔어요.</p></div></div>
+  <div class="tbl"><table><thead><tr><th>월</th><th>M2 잔액</th><th>전월 대비</th><th>전년 대비</th></tr></thead><tbody><tr><td>2026년 10월</td><td class="num">$23.53조</td><td class="num good">+0.51%</td><td class="num">+5.9%</td></tr><tr><td>2026년 9월</td><td class="num">$23.41조</td><td class="num good">+0.49%</td><td class="num">+5.7%</td></tr><tr><td>2026년 8월</td><td class="num">$23.30조</td><td class="num good">+0.53%</td><td class="num">+5.6%</td></tr><tr><td>2026년 7월</td><td class="num">$23.18조</td><td class="num good">+0.43%</td><td class="num">+5.4%</td></tr><tr><td>2026년 6월</td><td class="num">$23.08조</td><td class="num good">+0.42%</td><td class="num">+5.3%</td></tr><tr><td>2026년 5월</td><td class="num">$22.98조</td><td class="num good">+1.11%</td><td class="num">+5.4%</td></tr><tr><td>2026년 4월</td><td class="num">$22.73조</td><td class="num good">+0.50%</td><td class="num">+4.5%</td></tr><tr><td>2026년 3월</td><td class="num">$22.61조</td><td class="num good">+0.18%</td><td class="num">+4.4%</td></tr><tr><td>2026년 2월</td><td class="num">$22.57조</td><td class="num good">+0.83%</td><td class="num">+4.6%</td></tr><tr><td>2026년 1월</td><td class="num">$22.39조</td><td class="num good">+0.26%</td><td class="num">+4.1%</td></tr><tr><td>2025년 12월</td><td class="num">$22.33조</td><td class="num good">+0.34%</td><td class="num">+4.0%</td></tr><tr><td>2025년 11월</td><td class="num">$22.25조</td><td class="num good">+0.14%</td><td class="num">+3.8%</td></tr><tr><td>2025년 10월</td><td class="num">$22.22조</td><td class="num good">+0.33%</td><td class="num">+4.3%</td></tr></tbody></table></div>
+  <p class="note">수치는 나중에 수정될 수 있어요. 연준은 매달 지난 몇 달 수치와 계절조정을 다시 계산해요.</p>
+</section>
+
+<section id="why">
+  <span class="eyebrow">3. 왜 시장이 보나</span>
+  <h2>돈이 많아지면 어디로 가나</h2>
+  <div class="cards"><div><span class="tag t-1">유동성</span><h3>위험자산의 연료</h3><p>M2가 빨리 늘면 '시장에 돈이 많이 풀렸다'고 보고 주식·금·비트코인에 우호적으로 해석해요. 반대로 증가율이 꺾이면 경계해요.</p></div><div><span class="tag t-3">인플레이션</span><h3>물가의 선행 신호</h3><p>돈이 물건보다 빨리 늘면 물가가 오른다는 생각(통화주의). 2021년 M2 폭증 뒤 2022년 9%대 물가가 대표 사례예요.</p></div><div><span class="tag t-2">연준</span><h3>정책 효과 확인</h3><p>연준은 M2를 목표로 삼지는 않지만, 금리·QT가 실제로 돈의 양을 줄이고 있는지 보는 참고 지표예요.</p></div><div><span class="tag t-spec">한계</span><h3>늘 맞지는 않아요</h3><p>돈이 도는 속도(유통속도, FRED <span class="mono">M2V</span>)가 들쭉날쭉해서 1990년대 이후 M2와 물가의 연결은 많이 약해졌어요. 1~2년 시차도 매번 달라요.</p></div></div>
+</section>
+
+<section id="history">
+  <span class="eyebrow">4. 역사 속 M2</span>
+  <h2>교과서가 다시 쓰인 몇 장면</h2>
+  <div class="cards"><div><span class="tag t-4">1979~82</span><h3>볼커의 통화량 목표</h3><p>연준이 금리 대신 통화량을 직접 관리하겠다고 선언한 시기. 금리가 20%까지 치솟으며 물가를 잡았어요.</p></div><div><span class="tag t-2">1993</span><h3>연준이 M2와 거리두기</h3><p>M2와 경제의 관계가 불안정해지자 그린스펀이 의회에서 M2를 더는 믿을 만한 지표로 보지 않는다고 밝혔어요.</p></div><div><span class="tag t-3">2021년 2월</span><h3>사상 최대 증가율</h3><p>전년 대비 +26.8%. 1959년 통계 시작 이후 가장 빠른 속도였어요.</p></div><div><span class="tag t-spec">2023년 4월</span><h3>1930년대 이후 첫 감소</h3><p>전년 대비 -4.7%. 지금 통계(1959년~)에서 M2가 1년 전보다 줄어든 건 이때가 처음이에요.</p></div></div>
+</section>
+
+<section id="futures">
+  <span class="eyebrow">5. 선물과의 연결</span>
+  <h2>M2를 볼 때 같이 볼 선물</h2>
+  <div class="drivers"><div><div class="k"><h3><a href="gold.html">금 (GC · MGC)</a></h3><span class="dir up">M2↑ → 금↑ 경향</span></div><p>돈 가치 희석에 대한 헤지라는 이야기가 많아요. 다만 단기 금값은 실질금리와 달러에 더 민감해요.</p></div><div><div class="k"><h3><a href="crypto.html">비트코인 (MBT · BTC)</a></h3><span class="dir up">유동성에 민감</span></div><p>'글로벌 M2'와 비트코인을 겹쳐 그린 차트가 유명해요. 시차를 끼워 맞춘 경우가 많아 참고만 하세요.</p></div><div><div class="k"><h3><a href="equity.html">주가지수 (ES · NQ)</a></h3><span class="dir up">M2 증가율↑ → 우호적</span></div><p>유동성 장세에서 성장주(NQ) 쪽이 더 민감하게 반응하는 편이에요.</p></div><div><div class="k"><h3><a href="rates.html">국채 · SOFR (ZN · SR3)</a></h3><span class="dir both">물가 기대 경로</span></div><p>M2 급증 → 물가 우려 → 금리 인상 기대 → 채권 가격 하락. 발표 당일 반응은 보통 작아요.</p></div><div><div class="k"><h3><a href="dx.html">달러인덱스 (DX)</a></h3><span class="dir down">M2↑ → 달러 약세 경향</span></div><p>미국 돈이 다른 나라보다 빨리 늘면 달러 가치에 부담이에요. 금리 차이가 훨씬 큰 변수예요.</p></div></div>
+  <p class="note">M2는 몇 달~몇 년 단위의 큰 흐름을 보는 지표예요. 발표 직후 선물 가격이 크게 움직이는 지표(고용·CPI)와는 달라요.</p>
+</section>
+
+<section id="release">
+  <span class="eyebrow">6. 발표 일정</span>
+  <h2>매달 넷째 화요일쯤, 캘리 오전 10시</h2>
+  <div class="specs"><div class="spec"><h3><span class="dot"></span>연준 H.6 (Money Stock Measures)</h3><dl><dt>발표</dt><dd>매달 1회, 주로 넷째 화요일</dd><dt>시각</dt><dd>오전 10:00 <span>캘리 (뉴욕 오후 1시)</span></dd><dt>시차</dt><dd>약 한 달 전 월 수치 <span>(11월 발표 = 10월 수치)</span></dd><dt>다음</dt><dd>2026-12-22 (화) 10:00 <span>11월 수치</span></dd></dl></div><div class="spec alt"><h3><span class="dot"></span>FRED 시리즈</h3><dl><dt>M2SL</dt><dd>월간, 계절조정 <span>(가장 많이 봄)</span></dd><dt>M2NS</dt><dd>월간, 계절조정 안 함</dd><dt>WM2NS</dt><dd>주간, 계절조정 안 함</dd><dt>M2V</dt><dd>M2 유통속도, 분기</dd></dl></div></div>
+  <p class="cap">H.6 발표 시각은 미국 동부 기준 오후 1시예요. 미국 동부와 캘리포니아는 서머타임을 같은 날 바꾸기 때문에 캘리 기준으로는 일년 내내 오전 10시예요.</p>
+</section>
+
+<section id="sources">
+  <span class="eyebrow">7. 출처 · 어디서 보나</span>
+  <h2>직접 확인하는 곳</h2>
+  <div class="tbl"><table><thead><tr><th>어디</th><th>무엇을 보나</th><th>팁</th></tr></thead><tbody>
+  <tr><td><a href="https://www.federalreserve.gov/releases/h6/current/" target="_blank" rel="noopener">연준 H.6 최신 발표</a></td><td>원출처. M1·M2와 구성 항목 표</td><td>표 1이 증가율(연율), 표 3·4가 항목별 잔액이에요.</td></tr>
+  <tr><td><a href="https://fred.stlouisfed.org/series/M2SL" target="_blank" rel="noopener">FRED · M2SL</a></td><td>1959년부터 차트와 데이터</td><td>Edit Graph → Units를 <b>Percent Change from Year Ago</b>로 바꾸면 증가율 차트가 돼요.</td></tr>
+  <tr><td><a href="https://fred.stlouisfed.org/series/M2V" target="_blank" rel="noopener">FRED · M2V</a></td><td>M2 유통속도</td><td>M2 증가가 물가로 이어지는지 볼 때 같이 봐요.</td></tr>
+  <tr><td><a href="https://fred.stlouisfed.org/series/WM2NS" target="_blank" rel="noopener">FRED · WM2NS</a></td><td>주간 M2</td><td>월간보다 빨리 흐름을 보지만 계절 변동이 섞여 있어요.</td></tr>
+  <tr><td><a href="https://www.federalreserve.gov/newsevents/calendar.htm" target="_blank" rel="noopener">연준 발표 캘린더</a></td><td>다음 H.6 날짜</td><td>Statistical Releases 항목에서 H.6을 찾으세요.</td></tr>
+  <tr><td><a href="https://www.tradingview.com/symbols/ECONOMICS-USM2/" target="_blank" rel="noopener">TradingView · USM2</a></td><td>미국 M2, 다른 차트와 겹쳐 보기</td><td>'Global M2'를 검색하면 주요국 M2를 달러로 합친 사용자 지표들이 나와요. 만든 사람마다 계산이 달라요.</td></tr>
+  <tr><td><a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">한국은행 ECOS</a></td><td>한국 M2</td><td>'통화 및 유동성지표'에서 M2(광의통화)를 찾으세요.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="cautions">
+  <span class="eyebrow">8. 주의점</span>
+  <h2>M2를 읽을 때 조심할 것</h2>
+  <div class="warn"><div class="hot"><h3>잔액보다 증가율</h3><p>M2는 거의 항상 사상 최고를 새로 써요. 경제가 크니까요. 의미 있는 건 '얼마나 빨리 늘고 있나'예요.</p></div><div><h3>2020년 5월 통계 변경</h3><p>저축예금이 M1으로 옮겨지면서 M1이 한 달 만에 약 3배로 뛰었어요. M2는 영향이 없지만 M1 차트는 그 전후를 비교하면 안 돼요.</p></div><div><h3>수정이 잦아요</h3><p>매달 지난 수치가 바뀌고, 해마다 계절조정도 다시 해요. 한두 달 움직임에 너무 의미를 두지 마세요.</p></div><div><h3>매매 신호가 아니에요</h3><p>M2와 자산 가격을 겹친 차트는 시차를 골라 맞춘 경우가 많아요. 큰 흐름을 판단하는 배경 정보로 쓰세요.</p></div></div>
+</section>
+
+<section class="fun"><h3>💵 보너스: 미국인 한 명당 M2</h3><p>$23.53조를 미국 인구 약 3억 4천만 명으로 나누면 한 사람당 약 <b>6.9만 달러</b>, 원화로 1억 원쯤이에요. 코로나 직전인 2020년 2월에는 약 4.7만 달러였어요. 6년이 안 돼 M2 전체가 52% 늘었어요.</p></section>
+</main>
+</body>
+</html>
